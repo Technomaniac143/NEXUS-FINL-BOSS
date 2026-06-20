@@ -145,6 +145,15 @@ export const streamUnits = (callback: (units: ResponderUnit[]) => void) => {
   });
 };
 
+export const updateUnitStatus = async (unitId: string, status: Partial<ResponderUnit>) => {
+  const q = query(collection(db, 'units'));
+  const snap = await getDocs(q);
+  const unitDoc = snap.docs.find(d => d.data().unitId === unitId || d.id === unitId);
+  if (unitDoc) {
+    await setDoc(doc(db, 'units', unitDoc.id), { ...status, lastActive: serverTimestamp() }, { merge: true });
+  }
+};
+
 // --- Log Handlers ---
 
 export const streamLogs = (callback: (logs: OperationalLog[]) => void) => {
